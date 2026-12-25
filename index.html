@@ -2708,5 +2708,54 @@
     requestAnimationFrame(draw);
 })();
 </script>
+<script>
+/* Novogodišnja jelka: iskoči na 5 s, zatrese se i nestane; jednom po poseti, od 21. decembra do 8. januara */
+(function () {
+    var d = new Date();
+    if (!((d.getMonth() === 11 && d.getDate() >= 21) || (d.getMonth() === 0 && d.getDate() <= 8))) return;
+    try { if (sessionStorage.getItem('dnTree')) return; } catch (e) {}
+    function show() {
+        try { sessionStorage.setItem('dnTree', '1'); } catch (e) {}
+        var st = document.createElement('style');
+        st.textContent =
+            '#dn-tree{position:fixed;left:50%;top:50%;width:min(260px,70vw);transform:translate(-50%,-50%);z-index:80;cursor:pointer;text-align:center;animation:dnt-life 5s ease forwards}' +
+            '#dn-tree svg{display:block;width:100%;height:auto;max-height:65vh;transform-origin:50% 100%;animation:dnt-shake .7s ease-in-out .7s 2,dnt-shake .7s ease-in-out 3.1s 2;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}' +
+            '#dn-tree p{margin:8px 0 0;padding:8px 12px;border-radius:999px;background:#0B132B;border:2px solid #F59E0B;color:#fff;font:700 13px Montserrat,sans-serif}' +
+            '#dn-tree .l{animation:dnt-blink .8s ease-in-out infinite alternate}#dn-tree .l:nth-of-type(even){animation-delay:-.8s}' +
+            '@keyframes dnt-life{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}14%,90%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.85)}}' +
+            '@keyframes dnt-shake{0%,100%{transform:rotate(0)}15%,45%,75%{transform:rotate(-5deg)}30%,60%,90%{transform:rotate(5deg)}}' +
+            '@keyframes dnt-blink{from{opacity:.25}to{opacity:1}}' +
+            '@media (prefers-reduced-motion:reduce){#dn-tree svg,#dn-tree .l{animation:none}}';
+        document.head.appendChild(st);
+        function dots(list, r, extra) {
+            return list.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" fill="' + p[2] + '"' + extra + '/>'; }).join('');
+        }
+        var box = document.createElement('div');
+        box.id = 'dn-tree';
+        box.setAttribute('aria-hidden', 'true');
+        box.innerHTML =
+            '<svg viewBox="0 0 200 250">' +
+            '<rect x="87" y="205" width="26" height="35" rx="3" fill="#7C4A21"/>' +
+            '<path d="M100 85L185 215Q100 235 15 215Z" fill="#14532D"/>' +
+            '<path d="M100 55L167 160Q100 178 33 160Z" fill="#166534"/>' +
+            '<path d="M100 28L148 108Q100 122 52 108Z" fill="#15803D"/>' +
+            '<path d="M70 98Q105 112 135 90M55 148Q105 168 151 136M38 200Q110 222 170 186" fill="none" stroke="#FCD34D" stroke-width="3" stroke-linecap="round"/>' +
+            dots([[87,72,'#DC2626'],[118,92,'#F59E0B'],[72,135,'#F97316'],[113,128,'#DC2626'],[138,151,'#F59E0B'],[55,190,'#DC2626'],[100,183,'#F59E0B'],[150,199,'#F97316']], 7, '') +
+            dots([[103,62,'#FEF3C7'],[78,103,'#FDE047'],[122,112,'#FEF3C7'],[93,150,'#FDE047'],[62,157,'#FEF3C7'],[128,178,'#FDE047'],[77,210,'#FEF3C7'],[122,215,'#FDE047']], 3.5, ' class="l"') +
+            '<path d="M100 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#FBBF24"/>' +
+            '</svg><p>Srećni praznici želi DN Cargo</p>';
+        document.body.appendChild(box);
+        function close() { if (box.parentNode) box.parentNode.removeChild(box); if (st.parentNode) st.parentNode.removeChild(st); }
+        box.addEventListener('click', close);
+        setTimeout(close, 5000);
+    }
+    /* čeka kraj uvodnog ekrana i zatvaranje prozora "omiljene" */
+    var ready = 0, wait = setInterval(function () {
+        var fav = document.getElementById('dn-fav');
+        if (document.hidden || document.getElementById('dn-splash') || (fav && !fav.hidden)) { ready = 0; return; }
+        if (++ready >= 7) { clearInterval(wait); show(); }
+    }, 250);
+})();
+</script>
 </body>
 </html>
